@@ -35,10 +35,20 @@ def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default(size=size)
 
 
-def scan_page(name: str, born: str, place: str = "Testowie") -> Image.Image:
-    """Part A of a declaration, filled in, as a scanned page."""
+def scan_page(
+    name: str,
+    born: str,
+    place: str = "Testowie",
+    filed: str = "",
+    redacted: bool = False,
+) -> Image.Image:
+    """Part A of a declaration, filled in, as a scanned page; `filed` the day
+    on its "Testowo, dnia ..." line, which is left out without one;
+    `redacted` blacks the birth date out, a grey X over it, as offices do."""
     image = Image.new("L", (WIDTH, HEIGHT), 250)
     draw = ImageDraw.Draw(image)
+    if filed:
+        draw.text((1000, 80), f"Testowo, dnia {filed} r.", font=_font(30), fill=20)
     draw.text((560, 160), "OSWIADCZENIE MAJATKOWE", font=_font(40), fill=20)
     draw.text((700, 220), "radnego gminy", font=_font(30), fill=20)
     draw.text(
@@ -63,6 +73,10 @@ def scan_page(name: str, born: str, place: str = "Testowie") -> Image.Image:
         fill=30,
     )
     draw.text((420, 985), born, font=_font(44), fill=50)
+    if redacted:
+        draw.rectangle((380, 975, 860, 1050), fill=10)
+        draw.line((380, 975, 860, 1050), fill=120, width=3)
+        draw.line((380, 1050, 860, 975), fill=120, width=3)
     draw.text((1020, 985), place, font=_font(44), fill=50)
     draw.text((140, 1120), "." * 95, font=_font(30), fill=30)
     draw.text(
@@ -92,9 +106,10 @@ def _escape(text: str) -> str:
     return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
-def typed_pdf(name: str, born: str, place: str = "Testowie") -> bytes:
+def typed_pdf(name: str, born: str, place: str = "Testowie", filed: str = "") -> bytes:
     """Part A as a PDF drawn from text, in Helvetica: one page, no pictures."""
     lines = [
+        *([(380, 810, 11, f"Testowo, dnia {filed} r.")] if filed else []),
         (200, 780, 14, "OSWIADCZENIE MAJATKOWE"),
         (250, 760, 11, "radnego gminy"),
         (200, 742, 10, "wedlug stanu na dzien 31.12.2023 r."),
