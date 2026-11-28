@@ -59,6 +59,47 @@ export const qaAreaConfig: Record<QaArea, { title: string; color: string }> = {
  * before the list could be read at all. */
 export const QA_ITEMS: QaItem[] = [
   {
+    id: "pomoc-i-slack-w-stopce-i-menu",
+    title: "„Jak możesz pomóc” i Slack w stopce, menu na telefonie",
+    description:
+      "Strona /pomoc, gdzie jest zaproszenie na Slacka, była linkowana tylko ze strony głównej, z kart zachęty i z dołu /oswiadczenia. Teraz stopka ma link „Jak możesz pomóc” w kolumnie „O projekcie” i ikonę Slacka obok pozostałych serwisów, a na telefonie pasek u góry ma menu z linkami Tematy, Blog, O nas, Działaj z nami i Jak możesz pomóc.",
+    steps: [
+      "Na dowolnej stronie przewiń do stopki: w kolumnie „O projekcie” jest „Jak możesz pomóc”, kliknięcie otwiera /pomoc.",
+      "W stopce, obok ikon Facebooka i X, kliknij ikonę Slacka: w nowej karcie otwiera się zaproszenie do zespołu koryta.pl na Slacku, to samo co przycisk „Dołącz na Slacku” na /pomoc.",
+      "Na telefonie (albo w oknie węższym niż 960 px) kliknij ikonę menu w pasku u góry: lista zawiera Tematy, Blog, O nas, Działaj z nami i Jak możesz pomóc, a każdy link prowadzi na swoją stronę.",
+      "Na komputerze pasek u góry wygląda jak dotąd, bez ikony menu.",
+    ],
+    link: "/pomoc",
+    area: "public",
+  },
+  {
+    id: "oswiadczenia-data-bez-zera-wiodacego",
+    title: "Pole daty na /oswiadczenia samo dopisuje zero wiodące",
+    description:
+      "Cyfra, od której nie może zaczynać się ani na której nie może kończyć się dzień lub miesiąc, zamyka go od razu: „4” daje „04.”, „38” daje „03.08.”, a w miesiącu „2” daje „02.”, a „13” daje „01.” i cyfrę 3 w roku. Daty wpisywane z zerem wiodącym działają jak dotąd.",
+    steps: [
+      "Otwórz /oswiadczenia i wpisz w pole daty „4”: pole pokazuje „04.”, kursor jest w miesiącu.",
+      "Wyczyść pole i wpisz „381975”: pole pokazuje „03.08.1975”, a obok etykiety „3 sierpnia 1975”.",
+      "Wyczyść pole i wpisz „1513”: pole pokazuje „15.01.3”.",
+      "Wyczyść pole i wpisz „31121979”: pole pokazuje „31.12.1979”, jak dotąd.",
+    ],
+    link: "/oswiadczenia",
+    area: "public",
+  },
+  {
+    id: "oswiadczenia-enter-dwa-razy-pomija",
+    title: "Enter w pustym polu daty pomija wycinek dopiero za drugim razem",
+    description:
+      "Pierwszy Enter w pustym polu daty na /oswiadczenia nie pomija już wycinka, tylko pokazuje obok etykiety „Enter jeszcze raz = pomiń”. Drugi Enter w ciągu dwóch sekund, bez wpisywania niczego pomiędzy, pomija wycinek. Przycisk „Pomiń” działa jak dotąd.",
+    steps: [
+      "Otwórz /oswiadczenia i przy pustym polu daty naciśnij Enter: wycinek zostaje, obok etykiety „Data urodzenia” widać „Enter jeszcze raz = pomiń”.",
+      "Naciśnij Enter jeszcze raz w ciągu dwóch sekund: pojawia się następny wycinek.",
+      "Naciśnij Enter, odczekaj ponad dwie sekundy i naciśnij znowu: podpowiedź znika, a drugi Enter znowu tylko ją pokazuje.",
+    ],
+    link: "/oswiadczenia",
+    area: "public",
+  },
+  {
     id: "przejdz-do-tresci",
     title: "Pierwszy Tab na stronie przenosi prosto do treści",
     description:

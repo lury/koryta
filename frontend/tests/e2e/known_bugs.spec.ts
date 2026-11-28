@@ -7,13 +7,9 @@ import {
 import { serveDesk } from "./helpers/readingDesk";
 
 /** Bugs found on 2026-11-28, each pinned by the behaviour that is expected.
- * Every test here is `test.fail()` while the bug is in the code, so the suite
- * stays green; once a fix lands its test passes, Playwright reports the
- * `test.fail()` as broken, and the marker comes off.
- *
- * KNOWN_BUGS_STRICT=1 runs them as ordinary tests, to see how each fails. */
-
-const known = !process.env.KNOWN_BUGS_STRICT;
+ * A bug's test was `test.fail()` while the bug was in the code; all four are
+ * fixed, so these are ordinary tests now. A new bug found the same way goes
+ * here as `test.fail()` until its fix lands. */
 
 /** The API and payload requests the page sends from now on, as
  * `pathname?search`. */
@@ -48,10 +44,6 @@ test.describe("Known bugs (2026-11-28)", () => {
   test("Enter in an empty date field does not skip the scan; a second Enter does", async ({
     page,
   }) => {
-    test.fail(
-      known,
-      "TaskCard.vue enter() answers skip on the first Enter in an empty field",
-    );
     test.setTimeout(120_000);
 
     const desk = new ReadingDesk(readingCrops(), {
@@ -75,7 +67,9 @@ test.describe("Known bugs (2026-11-28)", () => {
     await expect(field).toHaveValue("");
 
     await field.press("Enter");
-    await page.waitForTimeout(500);
+    await expect(page.getByTestId("declaration-skip-hint")).toHaveText(
+      "Enter jeszcze raz = pomiń",
+    );
     expect(desk.answers, "the first Enter sent an answer").toEqual([]);
     await expect(crop).toHaveAttribute("src", cropDate(1));
 
@@ -90,10 +84,6 @@ test.describe("Known bugs (2026-11-28)", () => {
   test("client-side navigation to an institution asks for its node, graph and notes once each", async ({
     page,
   }) => {
-    test.fail(
-      known,
-      "the institution page requests /api/nodes/:id, /api/graph/local/:id and /api/notes twice",
-    );
     test.setTimeout(120_000);
 
     // Compiled first, so the dev server's first visit (and any reload vite
@@ -122,10 +112,6 @@ test.describe("Known bugs (2026-11-28)", () => {
   test("the table opened from /eksploruj/szpitale never asks for /api/graph/local/undefined", async ({
     page,
   }) => {
-    test.fail(
-      known,
-      "useEdges(focusedPersonId) in tabela.vue fetches /api/graph/local/undefined before a row is opened",
-    );
     test.setTimeout(120_000);
 
     await page.goto("/eksploruj/szpitale");
@@ -148,10 +134,6 @@ test.describe("Known bugs (2026-11-28)", () => {
   test("visiting a page other than the home page does not fetch the home page's payload", async ({
     page,
   }) => {
-    test.fail(
-      known,
-      "the app bar's NuxtLinks to / prefetch /_payload.json once they are visible",
-    );
     test.setTimeout(120_000);
 
     const requests = recordRequests(page);
