@@ -144,8 +144,8 @@ YOUNGEST_AGE, OLDEST_AGE = 18, 100
 #: A birth date this close to the reference day is the filing date written
 #: into the wrong field (23.02.2024 on a form filed 29.02.2024, 2026-11-28).
 LIKE_FILING_DAYS = 366
-#: "10.09.50": a two-digit year, read only once the century is certain, and
-#: only with two digits for the day and the month too: ".1.9.49" is OCR's
+#: "10.09.50": a two-digit year, read only where one century makes a birth
+#: date, and only with two digits for the day and the month too: ".1.9.49" is OCR's
 #: noise of "01. V. 1979", not 1 September 1949.
 SHORT_YEAR = re.compile(
     r"(?<!\d)(\d{2})\s?[.\-/,]\s?(\d{2})\s?[.\-/,]\s?(\d{2})(?![\d.])"
@@ -257,16 +257,19 @@ def _misread(folded: str) -> str:
 
 
 def short_year_date(folded: str, reference: date) -> date | None:
-    """A birth date with a two-digit year, "10.09.50" or "100950": 19yy when 20yy would
-    make the declarant under 18 on the reference day, else nothing, as either
-    century could be right."""
+    """A birth date with a two-digit year, "10.09.50" or "100950": of 19yy and
+    20yy the one that can be a birth date on the reference day, else nothing
+    (decision on 2026-11-29). Both cannot: they are 100 years apart."""
     for match in [*SHORT_YEAR.finditer(folded), *SHORT_PACKED.finditer(folded)]:
         day, month, yy = (int(g) for g in match.groups())
-        if yy <= reference.year % 100 - YOUNGEST_AGE:
-            continue
-        found = _valid(1900 + yy, month, day, ANY_YEARS)
-        if found and birth_doubt(found, reference) is None:
-            return found
+        fits = [
+            found
+            for century in (1900, 2000)
+            if (found := _valid(century + yy, month, day, ANY_YEARS))
+            and birth_doubt(found, reference) is None
+        ]
+        if len(fits) == 1:
+            return fits[0]
     return None
 
 
@@ -303,6 +306,16 @@ def date_in(text: str, reference: date | None = None) -> date | None:
     two-digit year forgiven."""
     on = reference or date.today()
     folded = LABEL.sub(" ", fold(text))
+    found = _date_in_folded(folded, on)
+    if found:
+        return found
+    # A handwritten 0 OCR reads as q ("Q31Q1950", corpus 16): tried only where
+    # q read as 9 makes no birth date.
+    zeroed = MISREAD_DIGIT.sub(lambda m: "0" if m.group() == "q" else m.group(), folded)
+    return _date_in_folded(zeroed, on) if zeroed != folded else None
+
+
+def _date_in_folded(folded: str, on: date) -> date | None:
     found = parse_date(folded, on)
     if found:
         return found
